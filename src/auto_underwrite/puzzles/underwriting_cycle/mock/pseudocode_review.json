@@ -1,0 +1,5 @@
+{
+  "verdict": "PASS",
+  "issues": [],
+  "summary": "Pseudocode derives all moments from the state transitions and uses the common random shocks supplied in inputs."
+}

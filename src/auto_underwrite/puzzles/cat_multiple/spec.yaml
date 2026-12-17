@@ -1,0 +1,114 @@
+id: cat_multiple
+title: The Catastrophe Multiple Curve
+description: >
+  Catastrophe bonds and catastrophe reinsurance trade at a large multiple of
+  expected loss, and the multiple is steeply decreasing in expected loss. Why
+  does the market price remote tail layers at 8x expected loss while deep
+  layers trade near 3x, and why is the long-run average multiple about 2.7x?
+  Standard actuarial and no-arbitrage benchmarks predict a much flatter curve.
+facts:
+  - "Long-run average spread/expected-loss multiple: about 2.69x (Lane & Mahul 2008)."
+  - "Cycle-adjusted multiple: about 2.33x; recent 2003-2008 multiple: about 2.87x."
+  - "At 0.5% expected loss the multiple is about 8.15x; at 1% about 5.24x; at 2% about 3.79x; at 5% about 2.91x."
+  - "Peak perils price higher: US Wind multiple about 2.79x vs Euro Quake about 1.31x."
+  - "Identical-risk deals reprice over the cycle from about 3.1x to 2.5x to 3.5x to 2.8x."
+baseline_name: standard_deviation_principle
+baseline:
+  name: standard_deviation_principle
+  description: >
+    Actuarial standard-deviation principle P = E[L] + lambda * sd[L] + c.
+    With a plausible safety loading it predicts a higher multiple for remote
+    layers, but far too flat a curve and far too low a level.
+  default_lambda: 0.15
+  default_fixed_cost: 0.0
+targets:
+  - name: multiple_avg
+    value: 2.69
+    tolerance: 0.15
+    role: fit
+    weight: 1.0
+    source: "Lane & Mahul (2008), all-deal average evaluated at the sample-average expected loss of about 5.2%"
+  - name: multiple_low_el
+    value: 8.15
+    tolerance: 0.60
+    role: fit
+    weight: 1.0
+    source: "Lane & Mahul (2008), EL = 0.5%, mid-cycle"
+  - name: multiple_el_1
+    value: 5.24
+    tolerance: 0.45
+    role: fit
+    weight: 1.0
+    source: "Lane & Mahul (2008), EL = 1%, mid-cycle"
+  - name: multiple_el_2
+    value: 3.79
+    tolerance: 0.35
+    role: fit
+    weight: 1.0
+    source: "Lane & Mahul (2008), EL = 2%, mid-cycle"
+  - name: multiple_high_el
+    value: 2.91
+    tolerance: 0.25
+    role: fit
+    weight: 1.0
+    source: "Lane & Mahul (2008), EL = 5%, mid-cycle"
+holdout:
+  - name: peak_peril_ratio
+    value: 2.12
+    tolerance: 0.25
+    role: holdout
+    source: "US Wind 2.79x / Euro Quake 1.31x"
+  - name: hard_soft_ratio
+    value: 1.36
+    tolerance: 0.15
+    role: holdout
+    source: "Hard market 4.66x / soft market 3.42x at EL = 2%"
+calibration_inputs:
+  expected_loss_grid: [0.005, 0.01, 0.02, 0.05]
+  average_expected_loss: 0.0516
+  layer_limit: 1.0
+  risk_free_rate: 0.04
+  expense_ratio: 0.05
+  cycle_index: 1.0
+  peak_peril: 1.0
+parameter_bounds:
+  risk_aversion: [0.5, 5.0]
+  safety_loading: [0.0, 0.30]
+  ambiguity_aversion: [0.0, 10.0]
+  cost_of_capital: [0.0, 0.15]
+  participation_fraction: [0.0, 1.0]
+  tail_weight: [0.0, 2.0]
+  fixed_cost: [0.0, 0.05]
+outputs:
+  - multiple_avg
+  - multiple_low_el
+  - multiple_el_1
+  - multiple_el_2
+  - multiple_high_el
+  - peak_peril_ratio
+  - hard_soft_ratio
+constraints:
+  - premium_ge_expected_loss
+  - multiple_nonincreasing_in_expected_loss
+  - peak_peril_ge_nonpeak
+  - positive_finite_outputs
+  - no_hardcoded_targets
+metadata:
+  function_name: compute_moments
+  data_sources:
+    - "Lane & Mahul (2008), World Bank Policy Research Working Paper 4765"
+    - "Artemis Deal Directory"
+    - "Lane Financial LLC"
+  notes: >
+    Values are benchmark priors. Phase 0 should re-estimate them from a frozen
+    deal-level dataset with confidence intervals.
+prompt_fragments:
+  baseline_failure: >
+    The standard-deviation principle is qualitatively right: remote layers
+    should carry a higher multiple. Quantitatively it is far too flat. To match
+    the 8.15x low-layer multiple it needs a safety loading near 0.5, which
+    implies an implausible degree of risk aversion or a very large fixed cost.
+  dead_ends: >
+    Do not simply add a free scaling parameter or a target lookup. The mechanism
+    must generate the level, slope, peak-peril premium, and cycle sensitivity
+    from plausible primitives.

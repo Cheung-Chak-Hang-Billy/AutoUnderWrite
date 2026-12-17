@@ -1,0 +1,2 @@
+[console_scripts]
+au = auto_underwrite.cli:main

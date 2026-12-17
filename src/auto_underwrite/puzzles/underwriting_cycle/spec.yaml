@@ -1,0 +1,109 @@
+id: underwriting_cycle
+title: The Catastrophe Underwriting Cycle
+description: >
+  Catastrophe reinsurance prices cycle between hard and soft markets even when
+  expected losses are stable. A frictionless competitive capital model predicts
+  that prices equal expected loss plus a constant cost of capital, capital
+  adjusts instantly, and there is no predictable cycle. The data show persistent
+  cycles: prices harden after large losses, capital inflows follow, and soft
+  markets return. Why?
+facts:
+  - "Lane's catastrophe cycle index ranges from about 0.76 in 2000 to 1.65 in mid-2006."
+  - "Identical-risk deals reprice from about 3.1x to 2.5x to 3.5x to 2.8x over five years."
+  - "At 2% expected loss, the multiple is about 4.66x in a hard market and 3.42x in a soft market (ratio 1.36)."
+  - "Post-Katrina hardening was followed by capital inflows and softening by 2008."
+  - "The model is simulated at annual frequency; a 12-month response is one period."
+  - "Cycle amplitude is defined as exp(2 * standard deviation of the log premium multiple) after burn-in."
+baseline_name: frictionless_competitive_capital
+baseline:
+  name: frictionless_competitive_capital
+  description: >
+    Price equals expected loss plus a constant cost of capital. Capital adjusts
+    instantly. Free entry and exit. No ambiguity, adjustment costs, regulatory
+    lag, or financing frictions. Predicted cycle amplitude is 1, persistence is
+    0, and the post-shock response is 0.
+  parameters:
+    cost_of_capital: 0.06
+targets:
+  - name: cycle_amplitude
+    value: 1.40
+    tolerance: 0.20
+    role: fit
+    weight: 1.0
+    source: "Same-risk deal path 3.5x / 2.5x"
+  - name: persistence
+    value: 0.80
+    tolerance: 0.10
+    role: fit
+    weight: 1.0
+    source: "AR(1) of log cycle index; provisional estimate"
+  - name: post_shock_response
+    value: 0.40
+    tolerance: 0.12
+    role: fit
+    weight: 1.0
+    source: "Same-risk repricing 2.5x -> 3.5x within 12 months"
+holdout:
+  - name: hard_soft_ratio
+    value: 1.36
+    tolerance: 0.15
+    role: holdout
+    source: "Hard 4.66x / soft 3.42x at EL = 2%"
+  - name: capital_price_correlation
+    value: -0.75
+    tolerance: 0.25
+    role: holdout
+    source: "Strongly negative capital-price comovement; provisional sign-and-magnitude prior"
+calibration_inputs:
+  n_paths: 300
+  n_periods: 120
+  burnin: 20
+  shock_sigma: 0.05
+  shock_mean: 0.0
+  impulse_period: 60
+  impulse_size: 1.0
+  response_horizon: 1
+  expected_loss: 0.02
+  risk_free_rate: 0.04
+  cost_of_capital: 0.06
+  initial_log_multiple: 0.0
+parameter_bounds:
+  price_stickiness: [0.0, 0.99]
+  loss_sensitivity: [0.0, 8.0]
+  capital_rebuild_speed: [0.0, 1.0]
+  shock_loading: [0.0, 3.0]
+  price_capital_sensitivity: [0.0, 3.0]
+outputs:
+  - cycle_amplitude
+  - persistence
+  - post_shock_response
+  - hard_soft_ratio
+  - capital_price_correlation
+constraints:
+  - positive_finite_outputs
+  - amplitude_ge_one
+  - persistence_in_unit_interval
+  - post_shock_positive
+  - no_hardcoded_targets
+metadata:
+  function_name: simulate_moments
+  data_sources:
+    - "Lane & Mahul (2008), World Bank Policy Research Working Paper 4765"
+    - "Lane Financial LLC cycle index"
+    - "Guy Carpenter rate-on-line indices"
+    - "Artemis Deal Directory"
+  notes: >
+    Persistence and capital-price correlation are provisional and must be
+    estimated from a frozen panel in Phase 0. The cycle puzzle is intentionally
+    harder than the cross-section: it requires state dynamics, simulation, and
+    conditional moments.
+prompt_fragments:
+  baseline_failure: >
+    The frictionless model predicts no cycle. With instant capital adjustment,
+    a loss is immediately met by new capital and prices return to cost. The data
+    show multi-year persistence, delayed capital inflows, and predictable
+    hardening and softening.
+  dead_ends: >
+    Do not hardcode the observed cycle path. The model must generate amplitude,
+    persistence, shock response, and the capital-price correlation from state
+    variables and frictions.
