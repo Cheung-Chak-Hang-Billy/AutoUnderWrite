@@ -1,0 +1,11 @@
+{
+  "score": 76,
+  "recommendation": "minor_revision",
+  "summary": "The tail-loading model is parsimonious and matches the level, slope, and two held-out moments of the catastrophe multiple curve. The peak-peril and hard-market predictions follow from the same three calibrated primitives.",
+  "strengths": "Simple closed form; outputs derived from a single convex loading mechanism; holdout moments are structural predictions rather than separately fitted loadings; no target values appear in the code.",
+  "weaknesses": "The microfoundation for the convex tail loading is underdeveloped, and the 0.6 and 0.2 transmission coefficients are asserted rather than derived from a capital or ambiguity model.",
+  "suggestions": "Provide a capital-constraint or ambiguity microfoundation for the tail loading and derive the peak-peril and market-state transmission coefficients from portfolio correlation and capacity.",
+  "novelty_assessment": "A useful recombination of tail-risk and capacity ideas; incremental rather than groundbreaking.",
+  "economic_plausibility": "Moderate. The required tail loading is large but interpretable, and the implied fixed cost is modest.",
+  "reasoning": "The model fits five visible moments and predicts both holdout moments within tolerance. The main gap is the absence of a primitive-level derivation of the transmission coefficients."
+}

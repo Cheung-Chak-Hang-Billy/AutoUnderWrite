@@ -1,0 +1,2 @@
+OVERALL: PASS
+The derivation is dimensionally consistent. The layer multiple is positive and finite. The curve is decreasing in expected loss for positive tail loading and curvature. No target values are embedded in the mechanism.

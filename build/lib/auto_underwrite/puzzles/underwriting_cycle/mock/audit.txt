@@ -1,0 +1,2 @@
+OVERALL: PASS
+The state transitions are dimensionally consistent. Prices are positive after exponentiation. Capital evolves with losses and rebuilding. No target values are embedded in the mechanism.

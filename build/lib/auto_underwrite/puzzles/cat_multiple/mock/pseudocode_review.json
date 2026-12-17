@@ -1,0 +1,5 @@
+{
+  "verdict": "PASS",
+  "issues": [],
+  "summary": "Pseudocode derives every output from the loading function and contains no target constants."
+}

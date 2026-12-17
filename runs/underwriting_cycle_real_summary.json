@@ -1,0 +1,114 @@
+{
+  "experiment_id": "underwriting_cycle_real",
+  "n_models": 1000,
+  "n_scored": 42,
+  "mean": 55.35047619047617,
+  "median": 60.0,
+  "best": 87.5,
+  "best_referee": 68.0,
+  "mean_referee": 51.095238095238095,
+  "models_ge_60": 27,
+  "models_ge_80": 1,
+  "by_strategy": {
+    "mutate": {
+      "n": 21,
+      "mean": 55.23238095238096,
+      "max": 76.24
+    },
+    "crossover": {
+      "n": 8,
+      "mean": 59.839999999999996,
+      "max": 87.5
+    },
+    "random": {
+      "n": 13,
+      "mean": 52.77846153846153,
+      "max": 60.0
+    }
+  },
+  "llm_usage": {
+    "calls": 251,
+    "prompt_tokens": 833692,
+    "completion_tokens": 705194,
+    "total_tokens": 1538886,
+    "cost_usd": 0.54817,
+    "stages": {
+      "problem_analysis": {
+        "calls": 34,
+        "prompt_tokens": 19328,
+        "completion_tokens": 117773,
+        "cost_usd": 0.07356299999999999
+      },
+      "theory_evolution": {
+        "calls": 39,
+        "prompt_tokens": 159414,
+        "completion_tokens": 86808,
+        "cost_usd": 0.0759969
+      },
+      "math_audit": {
+        "calls": 102,
+        "prompt_tokens": 247939,
+        "completion_tokens": 321773,
+        "cost_usd": 0.2302546499999998
+      },
+      "fix_math": {
+        "calls": 68,
+        "prompt_tokens": 364207,
+        "completion_tokens": 168311,
+        "cost_usd": 0.15561764999999997
+      },
+      "pseudocode": {
+        "calls": 1,
+        "prompt_tokens": 3869,
+        "completion_tokens": 2551,
+        "cost_usd": 0.00211095
+      },
+      "pseudocode_review": {
+        "calls": 1,
+        "prompt_tokens": 6364,
+        "completion_tokens": 742,
+        "cost_usd": 0.0013997999999999999
+      },
+      "coding": {
+        "calls": 2,
+        "prompt_tokens": 13746,
+        "completion_tokens": 3565,
+        "cost_usd": 0.0042009000000000005
+      },
+      "code_review": {
+        "calls": 2,
+        "prompt_tokens": 8871,
+        "completion_tokens": 1101,
+        "cost_usd": 0.00199125
+      },
+      "calibration": {
+        "calls": 1,
+        "prompt_tokens": 5839,
+        "completion_tokens": 670,
+        "cost_usd": 0.00127785
+      },
+      "referee": {
+        "calls": 1,
+        "prompt_tokens": 4115,
+        "completion_tokens": 1900,
+        "cost_usd": 0.00175725
+      }
+    },
+    "session_runs": 34
+  },
+  "baseline": {
+    "name": "frictionless_competitive_capital",
+    "outputs": {
+      "cycle_amplitude": 1.0,
+      "persistence": 0.0,
+      "post_shock_response": 0.0,
+      "hard_soft_ratio": 1.0,
+      "capital_price_correlation": 0.0
+    },
+    "notes": "Instant capital adjustment removes the cycle. The observed amplitude, persistence, and shock response must come from financing frictions, adjustment costs, or belief dynamics."
+  },
+  "n_requested": 1000,
+  "n_attempted": 34,
+  "n_skipped_existing": 966,
+  "stopped_reason": ""
+}

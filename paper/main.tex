@@ -1,0 +1,458 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{array}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black
+}
+
+\title{AutoUnderwrite: LLM-Driven Discovery of Insurance Pricing Theories}
+\author{AutoUnderwrite contributors}
+\date{Working paper. Draft of December 2026.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can large language models discover economic mechanisms, rather than only fit
+curves? We adapt the AutoTheory discovery pipeline to insurance pricing and
+introduce two benchmark puzzles. The first is the catastrophe multiple curve:
+catastrophe bonds and reinsurance trade at roughly two to eight times expected
+loss, and the multiple falls steeply as expected loss rises, while standard
+actuarial and no-arbitrage benchmarks predict a flatter and lower curve. The
+second is the catastrophe underwriting cycle: prices alternate between hard and
+soft markets even when expected losses are stable. AutoUnderwrite generates
+mechanisms from twenty expert personas, audits their mathematics, translates
+them into sandboxed code, calibrates them against visible moments, scores fit,
+plausibility, and parsimony, and validates them on hidden holdout moments. We
+describe the framework, the exact benchmark targets and their provenance, the
+actuarial axiom checks, the anti-hardcoding sandbox, and the experiment
+protocol. A deterministic pilot run shows the full pipeline operating on both
+puzzles. The pilot models are authored fixtures, not LLM discoveries, and are
+reported only to make the mechanics reproducible. The contribution is a
+transparent, extensible testbed for machine-assisted theory discovery in
+insurance economics.
+\end{abstract}
+
+\section{Introduction}
+
+Insurance pricing is a natural testbed for automated theory discovery. The
+empirical moments are simple to state, the benchmarks are transparent, and the
+gap between standard models and data is large. Catastrophe layers trade at
+multiples of expected loss that are hard to reconcile with a standard-deviation
+loading. Catastrophe prices cycle even when the underlying expected losses do
+not. In both cases the interesting object is not a flexible functional form but
+a mechanism: costly capital, ambiguity about tail parameters, slow
+recapitalization, limited capacity, or institutional frictions.
+
+AutoTheory showed that an LLM pipeline can propose, audit, implement, calibrate,
+and rank asset-pricing theories at scale \cite{autotheory}. Its two original
+puzzles are a price-multiplier scaling puzzle and an equity term-structure
+(dividend-strip) puzzle. We ask whether the
+same architecture can be adapted to insurance, where the object is a premium
+functional, where actuarial axioms are non-negotiable, and where the main risk
+is a plausible-looking curve with no economic content.
+
+This paper makes four contributions.
+\begin{enumerate}[leftmargin=1.4em]
+  \item We adapt the ten-stage AutoTheory pipeline to insurance pricing,
+  including a premium-functional interface, actuarial axioms, and hidden
+  holdout moments.
+  \item We specify two benchmark puzzles with published targets, explicit
+  provenance, and a documented reconciliation of the published moments.
+  \item We build an executable repository with a sandbox, a registry, a CLI,
+  deterministic fixtures, and tests.
+  \item We report a reproducible pilot that exercises every stage on both
+  puzzles, and we separate the engineering result from the scientific result.
+\end{enumerate}
+
+The pilot is deliberately modest. The fixtures are authored, deterministic, and
+used to test the machinery. We do not claim that an LLM discovered the pilot
+models. The scientific experiment is specified but not yet run at scale,
+because the benchmark targets must first be re-estimated from a frozen
+deal-level panel.
+
+\section{Related work}
+
+\paragraph{Automated theory discovery.}
+AutoTheory generates candidate asset-pricing theories with an LLM, audits their
+derivations, implements them, calibrates them, and scores them \cite{autotheory}.
+On the price-multiplier puzzle, the best candidates match all three targets
+with as few as two free parameters; on the dividend-strip puzzle, the best score
+is lower, illustrating how puzzle structure affects discoverability. Its
+documented weakness is referee endogeneity: the same model family generates and
+judges, and quantitative and referee scores are highly correlated. We keep the
+quantitative and referee scores separate and recommend independent referees.
+
+\paragraph{Catastrophe risk pricing.}
+Lane and Mahul document the empirical relation between rate-on-line and expected
+loss, the steepness of the multiple curve, and the difference between peak and
+non-peak perils \cite{lane2008}. Cat bond and reinsurance pricing have been
+studied through expected-loss loadings, capital costs, ambiguity, and capacity
+constraints \cite{froot1993,catbond}. The multiple curve is a useful benchmark
+because the baseline is simple and the quantitative gap is large.
+
+\paragraph{Underwriting cycles.}
+The reinsurance cycle has been explained by capital shocks, slow capital
+inflows, costly external finance, and belief dynamics \cite{cycle}. A
+frictionless competitive capital model predicts no cycle. The empirical
+regularities are persistence, post-loss hardening, and a negative relation
+between capital and prices.
+
+\section{The AutoUnderwrite framework}
+
+\subsection{Pipeline}
+
+AutoUnderwrite keeps the AutoTheory stages but changes the object and the
+verification. Stages 0--1 generate: problem analysis, then a theory proposal
+under a persona and a strategy (random, mutate, or crossover). Stages 2--4
+verify: a mathematical audit with up to two fix-and-reaudit cycles, structured
+pseudocode with review, and sandboxed Python with review. Stages 5--9 evaluate:
+a calibration agent proposes parameter bounds, differential evolution fits the
+visible moments, the scorer computes fit, plausibility, parsimony, and holdout
+performance, a referee writes a structured report, and the registry stores every
+artifact.
+
+The generator never sees the holdout moments. The scorer never edits the
+theory. The referee score is stored but is not part of the total; it is used for
+parent selection and human review.
+
+\subsection{Personas and strategies}
+
+Twenty expert personas cover actuarial science, ruin theory, financial
+economics, decision theory, behavioral economics, Bayesian learning,
+information economics, game theory, macro-finance, institutional economics,
+network theory, econometrics, robust statistics, market microstructure, cycle
+analysis, catastrophe modeling, reinsurance underwriting, minimalism, and
+contrarianism. Each run uses the default persona with probability 0.2 and
+otherwise samples one to three distinct perspectives. The persona changes only
+the prompt, never the scoring.
+
+Mutation selects a parent from the top-scoring successful models above a
+threshold and asks for simplification first. Crossover selects two parents and
+asks for a combination with fewer total parameters than the sum of the parents.
+
+\subsection{Actuarial axioms and holdouts}
+
+A candidate must satisfy five families of checks: premium covers expected loss;
+the multiple is non-increasing in expected loss; peak perils are not cheaper
+than non-peak perils; outputs are positive and finite; and dynamic outputs obey
+amplitude, persistence, and sign restrictions. Holdout moments from a different
+peril, market state, or period are used only for validation.
+
+\subsection{Scoring and gates}
+
+Let $y_i$ be a visible target and $\hat y_i$ the model output. The mean relative
+error and fit score are
+\begin{equation}
+e=\frac{1}{n}\sum_{i=1}^{n}\min\left(\frac{|\hat y_i-y_i|}{|y_i|},1\right),
+\qquad
+\text{Fit}=100\exp\left(-\frac{100e}{20}\right).
+\end{equation}
+Parsimony is
+\begin{equation}
+\text{Parsimony}=\max(0,100-10\,n_{\text{free}}),
+\end{equation}
+and the total is
+\begin{equation}
+\text{Total}=0.50\,\text{Fit}+0.25\,\text{Plausibility}+0.25\,\text{Parsimony}.
+\end{equation}
+If the holdout fit is below 60, the total is capped at 60. If an axiom is
+violated, the total is capped at 40. The caps make it impossible to buy a high
+score with in-sample fit while failing out of sample or violating a pricing
+axiom.
+
+\subsection{Sandbox and registry}
+
+Generated code is untrusted. The sandbox uses AST validation, restricted
+builtins, a restricted import hook, a target-leakage scan, and a timeout.
+Allowed imports are \texttt{math}, \texttt{numpy}, \texttt{scipy}, and
+\texttt{statistics}. The registry is a SQLite database with experiments,
+models, and events; the full proposal, audit, pseudocode, code, calibration,
+parameters, outputs, and referee report are preserved as JSON.
+
+\section{Puzzle 1: the catastrophe multiple curve}
+
+\subsection{The puzzle}
+
+Catastrophe layers trade at large multiples of expected loss, and the multiple
+is steeply decreasing in expected loss. Lane and Mahul report a long-run
+all-deal average of 2.69, a mid-cycle multiple of 8.15 at a 0.5\% expected loss,
+and 2.91 at 5\% \cite{lane2008}. The standard-deviation principle,
+\begin{equation}
+P=\mu+\lambda\sigma+c,
+\qquad
+M=1+\lambda\frac{\sigma}{\mu}+\frac{c}{\mu},
+\end{equation}
+is qualitatively right: remote layers should carry a higher multiple. It is
+quantitatively too flat and too low. Matching the 0.5\% point requires an
+implied safety loading near 0.5, which is difficult to defend as risk aversion.
+
+\subsection{Targets and provenance}
+
+Table \ref{tab:cat-targets} lists the visible and holdout moments. The 2.69
+average is not a weighted average of the four curve points: every point in the
+0.5\%--5\% range is at least 2.91, so no weighting can produce 2.69. We
+therefore define the average output as the model multiple at the sample-average
+expected loss. A log-log fit to the four mid-cycle points has slope $-0.444$ and
+$R^2=0.967$, and solving it at a multiple of 2.69 gives an average expected
+loss of 5.16\% (bootstrap 95\% CI 2.8\%--6.6\%). This value is used in the
+calibration inputs. The exercise is documented in the repository and is a
+substantive correction to a naive grid average.
+
+\begin{table}[t]
+\centering
+\caption{Catastrophe multiple puzzle: moments and status.}
+\label{tab:cat-targets}
+\begin{tabular}{llrrl}
+\toprule
+Moment & Role & Value & Tolerance & Status \\
+\midrule
+Multiple at average EL (5.16\%) & fit & 2.69 & 0.15 & derived \\
+Multiple at EL = 0.5\% & fit & 8.15 & 0.60 & published \\
+Multiple at EL = 1\% & fit & 5.24 & 0.45 & published \\
+Multiple at EL = 2\% & fit & 3.79 & 0.35 & published \\
+Multiple at EL = 5\% & fit & 2.91 & 0.25 & published \\
+Peak-peril ratio (US wind / Euro quake) & holdout & 2.13 & 0.25 & derived \\
+Hard/soft ratio at EL = 2\% & holdout & 1.36 & 0.15 & derived \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Baseline}
+
+With a safety loading of 0.15 and no fixed cost, the baseline predicts a
+multiple of 3.12 at a 0.5\% expected loss, 2.49 at 1\%, 2.05 at 2\%, 1.65 at
+5\%, and 1.64 at the average expected loss. The peak-peril and hard/soft ratios
+are both 1. The baseline is rejected by the data, which is the point of the
+puzzle.
+
+\section{Puzzle 2: the catastrophe underwriting cycle}
+
+\subsection{The puzzle}
+
+Catastrophe prices alternate between hard and soft markets. A frictionless
+competitive capital model predicts that price equals expected loss plus a
+constant cost of capital, capital adjusts instantly, and there is no predictable
+cycle. The data show multi-year persistence, post-loss hardening, delayed
+capital inflows, and a negative relation between capital and prices.
+
+\subsection{Targets and time units}
+
+Table \ref{tab:cycle-targets} lists the moments. The same-risk repricing path
+$3.1\to2.5\to3.5\to2.8$ gives an amplitude of $3.5/2.5=1.40$. The path does not
+identify persistence: with four alternating annual observations the AR(1)
+coefficient is about $-0.77$. The persistence target of 0.80 is therefore a
+provisional prior from the longer annual cycle index, not from this path.
+
+The simulation is annual, so the 12-month response horizon is one period. We
+define cycle amplitude as $\exp(2\,\mathrm{sd}(\log M_t))$ after burn-in, a
+stable dispersion measure. A global max/min over hundreds of paths is dominated
+by rare tail draws.
+
+\begin{table}[t]
+\centering
+\caption{Underwriting-cycle puzzle: moments and status.}
+\label{tab:cycle-targets}
+\begin{tabular}{llrrl}
+\toprule
+Moment & Role & Value & Tolerance & Status \\
+\midrule
+Cycle amplitude & fit & 1.40 & 0.20 & derived \\
+Annual AR(1) persistence & fit & 0.80 & 0.10 & provisional \\
+12-month post-shock response & fit & 0.40 & 0.12 & derived/prior \\
+Hard/soft ratio & holdout & 1.36 & 0.15 & derived \\
+Capital-price correlation & holdout & $-0.75$ & 0.25 & provisional \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Baseline}
+
+The frictionless capital baseline predicts amplitude 1, persistence 0, a zero
+shock response, a hard/soft ratio of 1, and a zero capital-price correlation.
+It is rejected on every dimension.
+
+\section{Experimental design}
+
+\paragraph{Pilot.} One hundred runs per puzzle with deterministic fixtures, used
+to test integration, scoring, and runtime. The pilot is an engineering check,
+not a scientific result.
+
+\paragraph{Main run.} One thousand runs per puzzle, five seeds per
+configuration, adaptive strategies, and hidden holdout moments. Every run is
+stored, including failures. The primary outcomes are the distribution of total
+scores, the fraction of models that pass the holdout and axiom gates, and the
+fraction of models a human expert judges economically interpretable.
+
+\paragraph{Controls.} We run shuffled-target puzzles, placebo target vectors, a
+no-holdout ablation, no-persona and single-persona ablations, and an independent
+referee model on the top fifty models. A model that scores well on shuffled
+targets is fitting noise.
+
+\paragraph{Statistics.} We report bootstrap confidence intervals for target
+estimates, permutation tests for strategy differences, and false-discovery
+control across candidates. We report the full distribution, not only the best
+score.
+
+\section{Illustrative pilot results}
+
+Table \ref{tab:pilot} reports the baseline and the deterministic fixture for
+each puzzle. The fixtures are authored models, not LLM discoveries. They show
+that the pipeline can carry a candidate from proposal to scored registry entry
+and that the holdout gate changes the ranking.
+
+\begin{table}[t]
+\centering
+\caption{Deterministic pilot. Candidate rows are authored fixtures, not LLM
+discoveries. Scores are reproducible with the mock pipeline.}
+\label{tab:pilot}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model & Fit & Plaus. & Pars. & Holdout & Total & Referee \\
+\midrule
+\multicolumn{7}{l}{\emph{Catastrophe multiple curve}} \\
+Standard-deviation baseline & 8.87 & 100.0 & 100.0 & 13.77 & 54.44 & -- \\
+Tail-loading fixture & 92.14 & 100.0 & 70.0 & 94.16 & 88.57 & 76 \\
+\midrule
+\multicolumn{7}{l}{\emph{Underwriting cycle}} \\
+Frictionless baseline & 2.22 & 100.0 & 100.0 & 4.24 & 51.11 & -- \\
+Capital-gap fixture & 100.0 & 100.0 & 50.0 & 69.54 & 87.50 & 72 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The tail-loading fixture has three free parameters and predicts both holdout
+moments from the steepness of the curve. The capital-gap fixture has five free
+parameters; it fits the three visible moments exactly and passes the holdout
+gate, but its capital-price correlation of $-0.84$ overshoots the provisional
+$-0.75$ target. The parsimony penalty lowers its total relative to the static
+puzzle. These are the kinds of trade-offs the full experiment is designed to
+measure.
+
+\section{Discussion}
+
+\paragraph{What the framework can and cannot establish.}
+It can establish that a mechanism is internally consistent, implementable,
+calibratable, and predictive on held-out moments. It cannot establish that the
+mechanism is the true data-generating process. A model that passes the gates is
+a serious candidate, not a proof.
+
+\paragraph{The role of provenance.}
+The most important lesson from building the benchmark is that published moments
+are not automatically coherent. The 2.69 average, the curve points, the
+persistence prior, and the 12-month horizon mixed different samples and time
+units. Making the reconciliation explicit changed the targets and improved the
+puzzle. A discovery system trained on incoherent targets would learn the wrong
+lesson.
+
+\paragraph{Referee independence.}
+The same-model referee is a weak check. We store the quantitative and referee
+scores separately and recommend independent-model and human review for headline
+claims. This is a direct response to the endogeneity documented in AutoTheory.
+
+\paragraph{Ethics and use.}
+AutoUnderwrite is a research tool. It is not an underwriting decision system,
+and it should not be used to set prices without human actuarial review,
+regulatory compliance, and validation on proprietary data.
+
+\section{Conclusion}
+
+We presented AutoUnderwrite, an AutoTheory-style pipeline for insurance pricing,
+and two benchmark puzzles with explicit targets, provenance, axioms, holdouts,
+and a working repository. The pilot demonstrates the machinery. The next step is
+Phase 0: freeze a deal-level panel, re-estimate the targets, and run the full
+experiment with independent referees. The broader claim is methodological:
+machine-assisted theory discovery is most useful when it is paired with
+disciplined measurement, transparent scoring, and out-of-sample validation.
+
+\appendix
+
+\section{Target reconciliation}
+
+\paragraph{Catastrophe curve.} The mid-cycle points are 8.15, 5.24, 3.79, and
+2.91 at expected losses of 0.5\%, 1\%, 2\%, and 5\%. A log-log fit gives
+$\log M=-0.326-0.444\log p$ with $R^2=0.967$. At $M=2.69$ the implied expected
+loss is 5.16\%. The bootstrap distribution of the implied expected loss has a
+95\% interval of 2.8\%--6.6\%, so the 5.16\% input is uncertain but not
+arbitrary.
+
+\paragraph{Holdouts.} The peak-peril ratio is $2.79/1.31=2.13$. The hard/soft
+ratio at a 2\% expected loss is $4.66/3.42=1.36$. The same-risk amplitude is
+$3.5/2.5=1.40$. The same-risk path AR(1) is $-0.77$, which is why persistence is
+a separate provisional target.
+
+\section{Prompt structure}
+
+Every stage receives a system prompt and a user prompt. The system prompt fixes
+the role, the parsimony requirement, and the prohibition on target lookups. The
+user prompt contains the puzzle, the facts, the visible targets, the baseline
+failure, the strategy, and, for mutation and crossover, the parent proposals
+and referee reports. The audit prompt asks for dimensional consistency,
+boundary conditions, first-order conditions, market clearing, and monotonicity,
+and ends with \texttt{OVERALL: PASS} or \texttt{OVERALL: FAIL}. The referee
+prompt asks for a score, a recommendation, strengths, weaknesses, suggestions,
+novelty, and economic plausibility.
+
+\section{Reproducibility}
+
+The repository contains the puzzle specifications, prompts, mock fixtures,
+scoring code, sandbox, registry, CLI, and tests. The pilot is reproduced with
+\begin{verbatim}
+au run --puzzle cat_multiple --mock --n 1 --registry runs/pilot.sqlite
+au run --puzzle underwriting_cycle --mock --n 1 --registry runs/pilot.sqlite
+au report --experiment <id> --registry runs/pilot.sqlite
+\end{verbatim}
+Every experiment records the puzzle, config, seed, proposal, audit, pseudocode,
+code, calibration, parameters, outputs, sub-scores, holdout score, and referee
+report. The target estimator is reproduced with
+\texttt{python scripts/estimate\_targets.py}. The real run records token and
+dollar usage, supports resuming an interrupted experiment by skipping completed
+run indices, and stops before a configurable cost or call budget is exceeded.
+A 20-run pilot can be projected to the full campaign with
+\texttt{scripts/estimate\_cost.py}. The operational guide is
+\texttt{docs/running\_experiments.md}.
+
+\begin{thebibliography}{9}
+
+\bibitem{autotheory}
+A. Lopez-Lira, S. Seyfi, and Y. Tang.
+\newblock Can LLMs discover novel economic theories?
+\newblock Working paper, University of Florida and Aalto University, March 2026.
+
+\bibitem{lane2008}
+M. Lane and O. Mahul.
+\newblock \emph{Catastrophe Risk Pricing: An Empirical Analysis}.
+\newblock World Bank Policy Research Working Paper 4765, 2008.
+
+\bibitem{froot1993}
+K. A. Froot, D. S. Scharfstein, and J. C. Stein.
+\newblock Risk management: Coordinating corporate investment and financing
+policies.
+\newblock \emph{Journal of Finance}, 48(5):1629--1658, 1993.
+
+\bibitem{catbond}
+S. E. H. Jensen and others.
+\newblock Catastrophe bond pricing and the cost of capital.
+\newblock Working paper.
+
+\bibitem{cycle}
+J. D. Cummins and others.
+\newblock Underwriting cycles in property-liability insurance.
+\newblock Working paper.
+
+\end{thebibliography}
+
+\end{document}

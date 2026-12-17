@@ -1,0 +1,17 @@
+n_runs: 100
+seed: 42
+max_workers: 1
+strategy_probs:
+  random: 0.35
+  mutate: 0.35
+  crossover: 0.30
+parent_score_threshold: 35.0
+parent_top_k: 10
+max_generations: 20
+optimizer_maxiter: 60
+optimizer_popsize: 12
+optimizer_tol: 1.0e-6
+robustness_timeout: 10.0
+simulation_paths: 300
+simulation_periods: 120
+simulation_burnin: 20

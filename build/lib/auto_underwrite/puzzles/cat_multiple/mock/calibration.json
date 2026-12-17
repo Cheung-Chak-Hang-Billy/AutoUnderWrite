@@ -1,0 +1,8 @@
+{
+  "parameters": [
+    {"name": "tail_loading", "bounds": [0.0, 2.0], "default": 0.5, "test_values": [0.1, 1.0]},
+    {"name": "tail_curvature", "bounds": [0.0, 1.5], "default": 0.5, "test_values": [0.1, 1.0]},
+    {"name": "fixed_cost", "bounds": [0.0, 0.05], "default": 0.005, "test_values": [0.0, 0.02]}
+  ],
+  "notes": "Bounds are deliberately wider than the plausible economic range so the scorer, not the optimizer, enforces plausibility. The peak-peril and hard-market ratios are structural predictions, not free parameters."
+}

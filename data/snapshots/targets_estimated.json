@@ -1,0 +1,63 @@
+{
+  "curve": {
+    "n_points": 4,
+    "log_log_intercept": -0.3256544168373209,
+    "log_log_slope": -0.44360052781054526,
+    "r_squared": 0.9673581277166279,
+    "published_average_multiple": 2.69,
+    "implied_expected_loss_for_2_69": 0.051569763335612244,
+    "multiple_at_implied_el": 2.6899999999999995,
+    "bootstrap": {
+      "n_boot": 1971,
+      "slope_ci95": [
+        -0.6372332475809903,
+        -0.2883505515443991
+      ],
+      "implied_el_for_avg_multiple_ci95": [
+        0.028472901767971626,
+        0.06567045375677551
+      ]
+    }
+  },
+  "holdout": {
+    "peak_peril_ratio": 2.1297709923664123,
+    "hard_soft_ratio_by_el": {
+      "0.005": 1.7373134328358208,
+      "0.01": 1.549889135254989,
+      "0.02": 1.3625730994152048,
+      "0.05": 1.1768953068592056
+    },
+    "hard_soft_ratio_at_2pct": 1.3625730994152048
+  },
+  "same_risk_path": {
+    "amplitude": 1.4,
+    "ar1": -0.7699583414114884,
+    "n_obs": 4,
+    "note": "A four-point alternating path cannot identify multi-year persistence; the AR(1) prior must come from the annual cycle index."
+  },
+  "checks": {
+    "log_log_r2_above_0_9": true,
+    "implied_el_inside_plausible_range": true,
+    "peak_ratio_near_2_12": true,
+    "hard_soft_near_1_36": true,
+    "path_ar1_is_not_persistence_target": true
+  },
+  "provenance": {
+    "source": "Lane, M. and Mahul, O. (2008), World Bank Policy Research Working Paper 4765",
+    "status": {
+      "curve": "published",
+      "multiple_at_implied_el": "derived",
+      "peak_peril_ratio": "derived",
+      "hard_soft_ratio": "derived",
+      "same_risk_amplitude": "derived",
+      "persistence": "provisional (annual cycle index required)",
+      "capital_price_correlation": "provisional"
+    },
+    "notes": [
+      "The 2.69 all-deal average is not a weighted average of the 0.5%-5% curve.",
+      "The implied average expected loss solves the published log-log curve at multiple 2.69.",
+      "The four-point repricing path gives an amplitude of 1.40 but a negative AR(1).",
+      "The 12-month response is one annual simulation period."
+    ]
+  }
+}

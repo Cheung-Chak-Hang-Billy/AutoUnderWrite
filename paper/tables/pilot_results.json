@@ -1,0 +1,90 @@
+{
+  "cat_multiple": {
+    "experiment_id": "cat_pilot",
+    "summary": {
+      "experiment_id": "cat_pilot",
+      "n_models": 1,
+      "n_scored": 1,
+      "mean": 88.57,
+      "median": 88.57,
+      "best": 88.57,
+      "best_referee": 76.0,
+      "mean_referee": 76.0,
+      "models_ge_60": 1,
+      "models_ge_80": 1,
+      "by_strategy": {
+        "random": {
+          "n": 1,
+          "mean": 88.57,
+          "max": 88.57
+        }
+      }
+    },
+    "rows": [
+      {
+        "model_name": "standard_deviation_principle (baseline)",
+        "strategy": "baseline",
+        "fit": 8.87,
+        "plausibility": 100.0,
+        "parsimony": 100.0,
+        "holdout_fit": 13.77,
+        "total": 54.44,
+        "referee_score": 0.0
+      },
+      {
+        "model_name": "Tail-Loading Capacity Model",
+        "strategy": "random",
+        "fit": 92.14,
+        "plausibility": 100.0,
+        "parsimony": 70.0,
+        "holdout_fit": 94.16,
+        "total": 88.57,
+        "referee_score": 76.0
+      }
+    ]
+  },
+  "underwriting_cycle": {
+    "experiment_id": "cycle_pilot",
+    "summary": {
+      "experiment_id": "cycle_pilot",
+      "n_models": 1,
+      "n_scored": 1,
+      "mean": 87.5,
+      "median": 87.5,
+      "best": 87.5,
+      "best_referee": 72.0,
+      "mean_referee": 72.0,
+      "models_ge_60": 1,
+      "models_ge_80": 1,
+      "by_strategy": {
+        "random": {
+          "n": 1,
+          "mean": 87.5,
+          "max": 87.5
+        }
+      }
+    },
+    "rows": [
+      {
+        "model_name": "frictionless_competitive_capital (baseline)",
+        "strategy": "baseline",
+        "fit": 2.22,
+        "plausibility": 100.0,
+        "parsimony": 100.0,
+        "holdout_fit": 4.24,
+        "total": 51.11,
+        "referee_score": 0.0
+      },
+      {
+        "model_name": "Capital-Gap Cycle Model",
+        "strategy": "random",
+        "fit": 100.0,
+        "plausibility": 100.0,
+        "parsimony": 50.0,
+        "holdout_fit": 69.54,
+        "total": 87.5,
+        "referee_score": 72.0
+      }
+    ]
+  }
+}

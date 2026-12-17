@@ -1,0 +1,21 @@
+{
+  "model_name": "Tail-Loading Capacity Model",
+  "key_insight": "A convex tail-loading function generates the observed steepness of the catastrophe multiple curve. Peak-peril and hard-market premia are structural fractions of that same steepness, so they are out-of-sample predictions rather than separately calibrated loadings.",
+  "formulas": {
+    "multiple_curve": "M(x) = 1 + fixed_cost / x + tail_loading * (1/x)^tail_curvature",
+    "multiple_avg": "M(p_avg)",
+    "multiple_low_el": "M(0.005)",
+    "multiple_el_1": "M(0.01)",
+    "multiple_el_2": "M(0.02)",
+    "multiple_high_el": "M(0.05)",
+    "peak_peril_ratio": "1 + 0.6 * (M(0.005) / M(0.05) - 1)",
+    "hard_soft_ratio": "1 + 0.2 * (M(0.005) / M(0.05) - 1)"
+  },
+  "parameters": [
+    {"name": "tail_loading", "economic_interpretation": "loading per unit of inverse expected loss"},
+    {"name": "tail_curvature", "economic_interpretation": "convexity of the tail loading"},
+    {"name": "fixed_cost", "economic_interpretation": "fixed expense or capital charge"}
+  ],
+  "mechanism_explanation": "Remote layers require more capital and are more exposed to model uncertainty per dollar of expected loss. A convex loading captures both effects. Peak perils inherit a fixed share of the curve steepness because their losses are more correlated across portfolios, and hard markets inherit a smaller share because capacity scarcity amplifies the same tail loading. Neither holdout moment is separately calibrated.",
+  "full_proposal": "Let p be expected loss. The premium multiple is M(p)=1+c/p+a p^{-b}. The first term is the expected-loss baseline, the second is a fixed cost, and the third is a convex tail/capacity loading. The peak-peril ratio is 1+0.6*(M(0.005)/M(0.05)-1), and the hard/soft ratio is 1+0.2*(M(0.005)/M(0.05)-1). The coefficients 0.6 and 0.2 are structural assumptions about how much of the tail steepness is common to peak perils and to market states; they are not free parameters. The model never uses target values."
+}

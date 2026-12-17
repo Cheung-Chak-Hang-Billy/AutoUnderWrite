@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: AutoUnderwrite
+message: >-
+  If you use this software or the benchmark puzzles, please cite the repository
+  and the working paper.
+type: software
+authors:
+  - name: AutoUnderwrite contributors
+version: 0.1.0
+date-released: "2026-12-11"
+license: MIT
+repository-code: https://github.com/example/AutoUnderWrite
+keywords:
+  - insurance
+  - catastrophe risk
+  - underwriting cycle
+  - theory discovery
+  - large language models
+  - actuarial science

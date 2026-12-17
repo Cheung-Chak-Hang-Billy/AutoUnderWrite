@@ -1,0 +1,9 @@
+w_fit: 0.50
+w_plausibility: 0.25
+w_parsimony: 0.25
+fit_decay: 20.0
+parsimony_step: 10.0
+plausibility_penalty_cap: 30.0
+holdout_cap: 60.0
+axiom_cap: 40.0
+holdout_min: 60.0

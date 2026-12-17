@@ -1,0 +1,10 @@
+{
+  "parameters": [
+    {"name": "price_stickiness", "bounds": [0.0, 0.99], "default": 0.6, "test_values": [0.2, 0.9]},
+    {"name": "loss_sensitivity", "bounds": [0.0, 8.0], "default": 2.0, "test_values": [0.5, 5.0]},
+    {"name": "capital_rebuild_speed", "bounds": [0.0, 1.0], "default": 0.3, "test_values": [0.1, 0.6]},
+    {"name": "shock_loading", "bounds": [0.0, 3.0], "default": 0.6, "test_values": [0.1, 1.5]},
+    {"name": "price_capital_sensitivity", "bounds": [0.0, 3.0], "default": 0.5, "test_values": [0.1, 1.5]}
+  ],
+  "notes": "The optimizer sees broad bounds; plausibility is enforced by the scorer. The impulse response horizon is one year."
+}

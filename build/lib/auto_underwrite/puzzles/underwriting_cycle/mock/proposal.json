@@ -1,0 +1,23 @@
+{
+  "model_name": "Capital-Gap Cycle Model",
+  "key_insight": "Prices depend on the gap between available and target capital. An event depletes capital and directly reprices the market; because capital rebuilds slowly and prices are sticky, the repricing persists for years.",
+  "formulas": {
+    "capital": "k_t = (1 - kappa) * k_{t-1} - beta * loss_t",
+    "log_multiple": "m_t = phi * m_{t-1} + eta * (-k_t) + delta * impulse_t",
+    "premium_multiple": "M_t = exp(m_t)",
+    "cycle_amplitude": "exp(2 * sd(m_t)) after burn-in",
+    "persistence": "AR(1) coefficient of demeaned m_t",
+    "post_shock_response": "mean exp(m_{t+1} - m_{t-1}) - 1 after the impulse",
+    "hard_soft_ratio": "cycle_amplitude",
+    "capital_price_correlation": "corr(m_t, k_t)"
+  },
+  "parameters": [
+    {"name": "price_stickiness", "economic_interpretation": "slow adjustment of prices to the capital gap"},
+    {"name": "loss_sensitivity", "economic_interpretation": "capital depletion per unit of loss"},
+    {"name": "capital_rebuild_speed", "economic_interpretation": "speed of capital inflow toward target"},
+    {"name": "shock_loading", "economic_interpretation": "direct price impact of a large event"},
+    {"name": "price_capital_sensitivity", "economic_interpretation": "price response to the capital gap"}
+  ],
+  "mechanism_explanation": "A catastrophe loss reduces industry capital. Because external capital is costly and slow to arrive, the capital gap stays open and the price multiple stays elevated. Sticky prices and slow recapitalization generate persistent hard and soft markets even with stable expected losses. A large event also has a direct repricing effect.",
+  "full_proposal": "Let k_t be the log capital gap and m_t the log premium multiple. Capital evolves as k_t=(1-kappa)k_{t-1}-beta*loss_t. Prices follow m_t=phi*m_{t-1}+eta*(-k_t)+delta*impulse_t. The model is simulated with common random shocks and produces amplitude, persistence, the one-year impulse response, the hard/soft ratio, and the capital-price correlation. No target values are used."
+}

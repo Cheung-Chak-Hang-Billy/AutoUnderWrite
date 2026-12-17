@@ -1,0 +1,13 @@
+expected_loss,multiple,market_state,source
+0.005,8.15,mid,Lane and Mahul 2008 Table 3
+0.01,5.24,mid,Lane and Mahul 2008 Table 3
+0.02,3.79,mid,Lane and Mahul 2008 Table 3
+0.05,2.91,mid,Lane and Mahul 2008 Table 3
+0.005,11.64,hard,Lane and Mahul 2008 Table 3
+0.01,6.99,hard,Lane and Mahul 2008 Table 3
+0.02,4.66,hard,Lane and Mahul 2008 Table 3
+0.05,3.26,hard,Lane and Mahul 2008 Table 3
+0.005,6.70,soft,Lane and Mahul 2008 Table 3
+0.01,4.51,soft,Lane and Mahul 2008 Table 3
+0.02,3.42,soft,Lane and Mahul 2008 Table 3
+0.05,2.77,soft,Lane and Mahul 2008 Table 3

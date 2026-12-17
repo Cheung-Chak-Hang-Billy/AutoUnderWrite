@@ -1,0 +1,166 @@
+{
+  "cat_multiple": {
+    "experiment_id": "cat_multiple_real",
+    "summary": {
+      "experiment_id": "cat_multiple_real",
+      "n_models": 1000,
+      "n_scored": 128,
+      "mean": 50.11632812499998,
+      "median": 50.68,
+      "best": 74.88,
+      "best_referee": 78.0,
+      "mean_referee": 50.6015625,
+      "models_ge_60": 35,
+      "models_ge_80": 0,
+      "by_strategy": {
+        "mutate": {
+          "n": 45,
+          "mean": 51.33422222222223,
+          "max": 74.88
+        },
+        "crossover": {
+          "n": 39,
+          "mean": 47.855897435897425,
+          "max": 72.15
+        },
+        "random": {
+          "n": 44,
+          "mean": 50.87431818181819,
+          "max": 60.0
+        }
+      },
+      "llm_usage": {
+        "calls": 8540,
+        "prompt_tokens": 26735322,
+        "completion_tokens": 20660959,
+        "total_tokens": 47396281,
+        "cost_usd": 16.406874,
+        "stages": {
+          "problem_analysis": {
+            "calls": 999,
+            "prompt_tokens": 648744,
+            "completion_tokens": 3315059,
+            "cost_usd": 2.0863470000000017
+          },
+          "theory_evolution": {
+            "calls": 1252,
+            "prompt_tokens": 4977990,
+            "completion_tokens": 4322693,
+            "cost_usd": 3.340314299999999
+          },
+          "math_audit": {
+            "calls": 2837,
+            "prompt_tokens": 6685315,
+            "completion_tokens": 7184973,
+            "cost_usd": 5.313781050000015
+          },
+          "fix_math": {
+            "calls": 1862,
+            "prompt_tokens": 9112040,
+            "completion_tokens": 4235285,
+            "cost_usd": 3.907977000000006
+          },
+          "pseudocode": {
+            "calls": 267,
+            "prompt_tokens": 615751,
+            "completion_tokens": 520185,
+            "cost_usd": 0.4044736499999999
+          },
+          "pseudocode_review": {
+            "calls": 267,
+            "prompt_tokens": 1069237,
+            "completion_tokens": 152025,
+            "cost_usd": 0.2516005499999999
+          },
+          "coding": {
+            "calls": 388,
+            "prompt_tokens": 1695117,
+            "completion_tokens": 425292,
+            "cost_usd": 0.5094427499999999
+          },
+          "code_review": {
+            "calls": 388,
+            "prompt_tokens": 1180340,
+            "completion_tokens": 163782,
+            "cost_usd": 0.2753202
+          },
+          "calibration": {
+            "calls": 153,
+            "prompt_tokens": 454271,
+            "completion_tokens": 114089,
+            "cost_usd": 0.13659405
+          },
+          "referee": {
+            "calls": 127,
+            "prompt_tokens": 296517,
+            "completion_tokens": 227576,
+            "cost_usd": 0.18102315000000008
+          }
+        },
+        "session_runs": 999
+      }
+    },
+    "rows": [
+      {
+        "model_name": "standard_deviation_principle (baseline)",
+        "strategy": "baseline",
+        "fit": 8.87,
+        "plausibility": 100.0,
+        "parsimony": 100.0,
+        "holdout_fit": 13.77,
+        "total": 54.44,
+        "referee_score": 0.0
+      },
+      {
+        "model_name": "Collateral-Cost Plus Certification Loading (two-parameter capital-certification curve)",
+        "strategy": "mutate",
+        "fit": 99.76,
+        "plausibility": 100.0,
+        "parsimony": 0.0,
+        "holdout_fit": 80.44,
+        "total": 74.88,
+        "referee_score": 78.0
+      },
+      {
+        "model_name": "Tail-Capital Premium with Collateral Lockup (TCP-CL)",
+        "strategy": "crossover",
+        "fit": 94.3,
+        "plausibility": 100.0,
+        "parsimony": 0.0,
+        "holdout_fit": 72.41,
+        "total": 72.15,
+        "referee_score": 68.0
+      },
+      {
+        "model_name": "Tail-Capital Premium with Collateral Lockup (TCP-CL)",
+        "strategy": "mutate",
+        "fit": 100.0,
+        "plausibility": 100.0,
+        "parsimony": 0.0,
+        "holdout_fit": 10.12,
+        "total": 60.0,
+        "referee_score": 62.0
+      },
+      {
+        "model_name": "Tail-Capital Cost with Endogenous Capital Ratio",
+        "strategy": "random",
+        "fit": 81.16,
+        "plausibility": 100.0,
+        "parsimony": 70.0,
+        "holdout_fit": 20.94,
+        "total": 60.0,
+        "referee_score": 58.0
+      },
+      {
+        "model_name": "Information-Scaled Capital Cost with Endogenous Capital Ratio",
+        "strategy": "mutate",
+        "fit": 79.87,
+        "plausibility": 100.0,
+        "parsimony": 0.0,
+        "holdout_fit": 27.16,
+        "total": 60.0,
+        "referee_score": 58.0
+      }
+    ]
+  }
+}

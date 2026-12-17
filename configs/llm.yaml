@@ -1,0 +1,28 @@
+provider: openai  # switch to "openai" for a real LLM
+model: deepseek-chat
+base_url: https://api.deepseek.com
+api_key_env: DEEPSEEK_API_KEY
+timeout: 120.0
+max_retries: 3
+max_tokens: 8192
+# DeepSeek defaults to thinking mode, which can spend the whole token budget
+# on reasoning and return empty content. Disable it for structured JSON stages.
+# Set to "" to omit the field when using a non-DeepSeek provider.
+thinking: disabled
+# Budget guard for real runs. Zero means unlimited. Prices are per million
+# tokens and only used to estimate spend from the API's reported usage.
+input_cost_per_million: 0.15
+output_cost_per_million: 0.60
+max_cost_usd: 0.0
+max_calls: 0
+temperatures:
+  problem_analysis: 0.7
+  theory_evolution: 0.7
+  math_audit: 0.1
+  fix_math: 0.1
+  pseudocode: 0.2
+  pseudocode_review: 0.2
+  coding: 0.2
+  code_review: 0.2
+  calibration: 0.2
+  referee: 0.3
